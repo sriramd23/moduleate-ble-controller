@@ -2,6 +2,8 @@
 
 # ModuleATE + DeskCtrl
 
+[![Software checks](https://github.com/sriramd23/moduleate-ble-controller/actions/workflows/software-checks.yml/badge.svg)](https://github.com/sriramd23/moduleate-ble-controller/actions/workflows/software-checks.yml)
+
 **An ADS1115 regression-bench project and an ESP32-S3 BLE joystick mouse, built around one portable C driver.**
 
 The project connects low-level I²C transactions to an actual desktop interaction:

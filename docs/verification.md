@@ -28,5 +28,20 @@ explicit publication file list. A targeted credential/path scan found no matches
 that scan is not a general proof that every possible sensitive value is absent.
 
 No MCU cross-build, flash, serial capture, BLE pairing or new hardware test was
-performed for publication. Hosted GitHub CI has not run yet. Historical physical
-results are described separately in [progress](progress.md).
+performed for publication. Historical physical results are described separately
+in [progress](progress.md).
+
+## Hosted GitHub verification
+
+The [first Windows CI run](https://github.com/sriramd23/moduleate-ble-controller/actions/runs/47990061764)
+passed on 8 December 2026 for snapshot commit
+`8cf8c22ab2a3162db42549b7ceadec554a25fa86`. All 13 quick-check groups and the
+82-vector / 1263-check wire verification passed on the hosted runner. The local
+MSVC probe failure above did not recur there. These remain software results.
+
+The published snapshot's Git tree was compared with the reviewed local tree and
+matched exactly (`f302ee28a19110201addd98414770c90578edbbc`, 273 files).
+The banner, documentation links, Mermaid diagram and noncommercial-license
+navigation were inspected on GitHub. Later documentation-only updates record this
+result without changing the tested implementation.
+

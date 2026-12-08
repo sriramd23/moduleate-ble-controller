@@ -84,5 +84,5 @@ pinned SDK/example/SysConfig dependencies is required before reproducing them.
 The [workflow](../.github/workflows/software-checks.yml) runs the Windows software
 checks plus literal wire-vector verification. It uses read-only repository
 permissions and pinned checkout/setup-python action commits. It cannot establish
-hardware acceptance or embedded target compilation. The first hosted run must be
-observed before claiming GitHub CI passes.
+hardware acceptance or embedded target compilation. The [first hosted run](https://github.com/sriramd23/moduleate-ble-controller/actions/runs/47990061764)
+passed on 8 December 2026. See [verification](verification.md) for the exact scope.
