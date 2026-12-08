@@ -1,0 +1,13 @@
+# T01-ESP-PROBE defaults (ESP-IDF v5.5.5, esp32s3).
+CONFIG_IDF_TARGET="esp32s3"
+
+# Primary console: USB serial/JTAG (CDC/ACM). No secondary console.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+# Radios and external RAM stay off.
+# CONFIG_BT_ENABLED is not set
+# CONFIG_SPIRAM is not set
+
+# Flash settings are intentionally NOT overridden: the SDK defaults apply.
+# They are not a detection or statement of the board's installed flash size.

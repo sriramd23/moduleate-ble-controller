@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">ModuleATE + DeskCtrl</title>
+  <desc id="desc">One ADC driver, two embedded systems. Portable C, bounded execution, traceable evidence.</desc>
+  <rect width="1200" height="340" rx="20" fill="#101b2b"/>
+  <g fill="none" stroke="#273c52" stroke-width="2"><path d="M760 0v90h110v70h330M920 0v60h100v200h180M750 340v-80h110v-55h340"/><circle cx="870" cy="160" r="7"/><circle cx="1020" cy="260" r="7"/></g>
+  <rect x="58" y="53" width="168" height="29" rx="14" fill="#20394a"/>
+  <text x="76" y="73" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="600" fill="#76e4c6">EMBEDDED SYSTEMS</text>
+  <text x="58" y="151" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" fill="#f1f5f9">ModuleATE <tspan fill="#76e4c6">+ DeskCtrl</tspan></text>
+  <text x="61" y="203" font-family="Segoe UI,Arial,sans-serif" font-size="26" fill="#c5d4e3">One ADC driver. Two embedded systems.</text>
+  <text x="61" y="278" font-family="Segoe UI,Arial,sans-serif" font-size="18" fill="#92a8bf">PORTABLE C  /  BOUNDED EXECUTION  /  TRACEABLE EVIDENCE</text>
+</svg>

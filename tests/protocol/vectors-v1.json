@@ -1,0 +1,1980 @@
+{
+  "schema_version": 2,
+  "protocol_version": 1,
+  "contract_revision": 2,
+  "generated_date": "2026-09-07",
+  "task": "T03A-R",
+  "purpose": "Independent literal reference corpus for the ModuleATE host/MCU wire protocol, contract revision 2. Proposed contract: docs/protocol-v1.md. NOT ACCEPTED; T03A-R stops at READY_FOR_REVIEW.",
+  "supersedes": {
+    "corpus": "58 vectors of contract revision 1, archived at docs/archive/T03A-initial-2026-09-07/tests/protocol/vectors-v1.json",
+    "reason": "Header grew to 20 bytes with reply_to_seq at offset 18 (review finding A3), so every CRC and every frame body changed. The revision-1 frames are not current conformance vectors.",
+    "change_log": "docs/T03A-R-coverage.md section 4"
+  },
+  "evidence_origin": "synthetic only. No frame here was produced by, or received from, any physical device, serial port or MCU. No production parser exists (T03B); nothing here was derived from one.",
+  "derivation": {
+    "generator": "tests/protocol/reference/generate.py with tests/protocol/reference/derive.py",
+    "crc": "CRC-16/CCITT-FALSE (alias CRC-16/IBM-3740), bitwise shift-register implementation written from the polynomial definition. Catalogue check value over ASCII '123456789' is 0x29B1 and is reproduced before any vector is built.",
+    "cobs": "Cheshire and Baker, IEEE/ACM ToN 7(2), April 1999, section III; checked against the paper's worked examples.",
+    "cross_check": "tests/protocol/verify_vectors.py re-derives every frame with a table-driven CRC and a byte-at-a-time decoder. Both are written by one author from one contract: this is cross-checking, not independent implementation.",
+    "semantic": "Expectations beyond framing live in tests/protocol/state-vectors-v1.json and are executed by tests/protocol/reference/evaluate_state.py."
+  },
+  "constants": {
+    "header_bytes": 20,
+    "crc_bytes": 2,
+    "reply_to_seq_offset": 18,
+    "payload_offset": 20,
+    "max_payload_bytes": 192,
+    "min_logical_frame_bytes": 22,
+    "max_logical_frame_bytes": 214,
+    "max_encoded_frame_bytes": 215,
+    "max_wire_bytes_including_delimiter": 216,
+    "delimiter": "0x00"
+  },
+  "stats_counter_order": [
+    "accepted",
+    "rejected_TE_FRAMING",
+    "rejected_TE_INTEGRITY",
+    "rejected_TE_VERSION",
+    "rejected_TE_RESERVED_BITS",
+    "rejected_TE_UNKNOWN_TYPE",
+    "rejected_TE_IDENTITY",
+    "rejected_TE_SEQUENCE",
+    "rejected_TE_STATE",
+    "rejected_TE_PAYLOAD",
+    "rejected_TE_RESOURCE",
+    "rejected_TE_DEADLINE",
+    "duplicate",
+    "replay",
+    "oversize",
+    "partial_expiry",
+    "missed_heartbeat",
+    "sequence_gaps"
+  ],
+  "layering_note": "expected_syntax is the FRAMING, INTEGRITY and HEADER verdict only: COBS structure, block size, length consistency, CRC, version, reserved bits and known type. Anything further -- identity, sequence, correlation, payload content, state and resources -- is a semantic expectation and lives in a named scenario in state-vectors-v1.json, so that it is executed rather than merely annotated.",
+  "expected_syntax_values": {
+    "accept": "the block is well formed and passes integrity and header validation",
+    "reject": "the block must be discarded; expected_local_class names the receiver's local diagnostic class",
+    "incomplete": "not a whole block yet; the parser must not act",
+    "mixed": "the stream contains both accepted and discarded segments",
+    "ignore": "an empty block, consumed with no frame and no error"
+  },
+  "vectors": [
+    {
+      "id": "catalogue/hello",
+      "group": "message_catalogue",
+      "description": "host opens a session; boot_id is 0 because it is not yet known, and reply_to_seq is 0 because a host request answers nothing",
+      "wire_hex": "03010104085a5a020101010101010101010201010102010801deadbeefffd500",
+      "wire_len": 32,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 1,
+        "type_name": "HELLO",
+        "flags": 0,
+        "len": 8,
+        "session_id": 1515847681,
+        "boot_id": 0,
+        "run_id": 0,
+        "seq": 1,
+        "reply_to_seq": 0,
+        "payload_hex": "00010001deadbeef",
+        "crc16": 65493
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/hello_ack",
+      "group": "message_catalogue",
+      "description": "device answers with identity and capabilities, correlated to the HELLO",
+      "wire_hex": "03010204385a5a020104c0ffee01010101020102011301deadbeef42454e43482d4d53504d302d41010101010112010102030405060708a1b2c3d4e5f60718010101010101010101010105c004331c00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 2,
+        "type_name": "HELLO_ACK",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 1,
+        "reply_to_seq": 1,
+        "payload_hex": "0001deadbeef42454e43482d4d53504d302d41000000000000010102030405060708a1b2c3d4e5f60718000000000000000000000000c004",
+        "crc16": 13084
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/selftest_req",
+      "group": "message_catalogue",
+      "description": "host requests the fixture selftest",
+      "wire_hex": "03010301035a5a020104c0ffee0101010102020103fe4200",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 3,
+        "type_name": "SELFTEST_REQ",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 2,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 65090
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/selftest_result_not_supported",
+      "group": "message_catalogue",
+      "description": "the only honest selftest answer until T07 exists: NOT_SUPPORTED",
+      "wire_hex": "03010404095a5a020104c0ffee0101010102020202010101010101010103a0c200",
+      "wire_len": 33,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 4,
+        "type_name": "SELFTEST_RESULT",
+        "flags": 0,
+        "len": 9,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 2,
+        "reply_to_seq": 2,
+        "payload_hex": "000000000000000000",
+        "crc16": 41154
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output. NOT_SUPPORTED blocks every normal RUN_START (D27)."
+    },
+    {
+      "id": "catalogue/run_start",
+      "group": "message_catalogue",
+      "description": "host requests one profile-1 run",
+      "wire_hex": "03010504385a5a020108c0ffee1122334402040126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480103641901034e200107753003e80301010103d68400",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 4,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480000641900004e200000753003e80301000000",
+        "crc16": 54916
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/run_accepted",
+      "group": "message_catalogue",
+      "description": "device admits the run and echoes the recipe prefix",
+      "wire_hex": "030106040b5a5a020108c0ffee1122334402030b042021222324252627040103b32700",
+      "wire_len": 35,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 6,
+        "type_name": "RUN_ACCEPTED",
+        "flags": 0,
+        "len": 11,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 3,
+        "reply_to_seq": 4,
+        "payload_hex": "2021222324252627040000",
+        "crc16": 45863
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/sample",
+      "group": "message_catalogue",
+      "description": "one channel result; correlation names the admitting RUN_START",
+      "wire_hex": "03010704145a5a020108c0ffee112233440204020401051234c383010303e80103426801010105484482b200",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 4,
+        "reply_to_seq": 4,
+        "payload_hex": "00001234c383000003e800004268000000004844",
+        "crc16": 33458
+      },
+      "decoded_raw_code_signed": 4660,
+      "decoded_t_result_us": 18500,
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output. raw_code is invented, not an ADC reading."
+    },
+    {
+      "id": "catalogue/run_complete",
+      "group": "message_catalogue",
+      "description": "terminal run report; receiving it is not a successful run",
+      "wire_hex": "030108040c5a5a020108c0ffee11223344020805040104040104012110010101039f6500",
+      "wire_len": 36,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 8,
+        "type_name": "RUN_COMPLETE",
+        "flags": 0,
+        "len": 12,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 8,
+        "reply_to_seq": 4,
+        "payload_hex": "010404000001211000000000",
+        "crc16": 40805
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/heartbeat",
+      "group": "message_catalogue",
+      "description": "liveness probe; hand-traced byte by byte in protocol-v1.md section 15",
+      "wire_hex": "03010901035a5a020108c0ffee11223344020501034a8300",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 19075
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/heartbeat_ack",
+      "group": "message_catalogue",
+      "description": "liveness answer correlated to heartbeat seq 5",
+      "wire_hex": "03010a04055a5a020108c0ffee1122334402060305030601e240ee3c00",
+      "wire_len": 29,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 10,
+        "type_name": "HEARTBEAT_ACK",
+        "flags": 0,
+        "len": 5,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 6,
+        "reply_to_seq": 5,
+        "payload_hex": "030001e240",
+        "crc16": 60988
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/abort",
+      "group": "message_catalogue",
+      "description": "host requests an orderly stop; not a fault, power or reset command",
+      "wire_hex": "03010b04015a5a020108c0ffee1122334402070104010c9000",
+      "wire_len": 25,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 11,
+        "type_name": "ABORT",
+        "flags": 0,
+        "len": 1,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 7,
+        "reply_to_seq": 0,
+        "payload_hex": "01",
+        "crc16": 3216
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/aborted",
+      "group": "message_catalogue",
+      "description": "termination confirmed, correlated to the ABORT request",
+      "wire_hex": "03010c04045a5a020108c0ffee112233440209040701020103cfeb00",
+      "wire_len": 28,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 12,
+        "type_name": "ABORTED",
+        "flags": 0,
+        "len": 4,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 9,
+        "reply_to_seq": 7,
+        "payload_hex": "01020000",
+        "crc16": 53227
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/error",
+      "group": "message_catalogue",
+      "description": "rejection report for a trusted owner request that named profile 2",
+      "wire_hex": "03010d04065a5a020104c0ffee01010101020305040904050104049d5400",
+      "wire_len": 30,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 13,
+        "type_name": "ERROR",
+        "flags": 0,
+        "len": 6,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 3,
+        "reply_to_seq": 4,
+        "payload_hex": "090405000004",
+        "crc16": 40276
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output. ERROR is only ever sent for a response-eligible frame (section 9.5)."
+    },
+    {
+      "id": "catalogue/stats_req",
+      "group": "message_catalogue",
+      "description": "diagnostic snapshot request; legal only in a bound quiescent state",
+      "wire_hex": "03010e01035a5a020104c0ffee01010101020a010351dd00",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 14,
+        "type_name": "STATS_REQ",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 10,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 20957
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output."
+    },
+    {
+      "id": "catalogue/stats_result",
+      "group": "message_catalogue",
+      "description": "18 boot-local u32 counters in the frozen order",
+      "wire_hex": "03010f04485a5a020104c0ffee01010101020b020a010102290101020301010202010101010101010101010101010102010101010101010101010101010101010101010101010102020101020101010201010102010101010101010404917100",
+      "wire_len": 96,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 15,
+        "type_name": "STATS_RESULT",
+        "flags": 0,
+        "len": 72,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 11,
+        "reply_to_seq": 10,
+        "payload_hex": "000000290000000300000002000000000000000000000000000000010000000000000000000000000000000000000000000000020000000100000001000000010000000000000004",
+        "crc16": 37233
+      },
+      "decoded_counters": {
+        "accepted": 41,
+        "rejected_TE_FRAMING": 3,
+        "rejected_TE_INTEGRITY": 2,
+        "rejected_TE_IDENTITY": 1,
+        "duplicate": 2,
+        "replay": 1,
+        "oversize": 1,
+        "partial_expiry": 1,
+        "missed_heartbeat": 0,
+        "sequence_gaps": 4
+      },
+      "notes": "One conforming frame per defined type. Every field value is chosen test data, never measured device output. Counter values are invented; a zero here is a known zero only because this synthetic snapshot says so."
+    },
+    {
+      "id": "sizes/minimum_frame_zero_payload",
+      "group": "sizes",
+      "description": "shortest legal frame: 20-byte header, no payload, CRC",
+      "wire_hex": "03010901035a5a020108c0ffee11223344020501034a8300",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 19075
+      },
+      "notes": "logical 22, encoded 23, wire 24."
+    },
+    {
+      "id": "sizes/max_payload_nonzero_pattern",
+      "group": "sizes",
+      "description": "192-byte payload with no zero bytes: worst case for the encoder's group length",
+      "wire_hex": "03010904c05a5a020108c0ffee11223344020601c3030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c886600",
+      "wire_len": 216,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 192,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 6,
+        "reply_to_seq": 0,
+        "payload_hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c",
+        "crc16": 34918
+      },
+      "semantic_scenario": "payload/heartbeat_wrong_length",
+      "payload_length_intentionally_invalid": true,
+      "notes": "Framing-layer size demonstration. HEARTBEAT's exact payload length is 0, so the semantic layer rejects this with TE_PAYLOAD; that rejection is executed as a state scenario."
+    },
+    {
+      "id": "sizes/max_payload_all_zero",
+      "group": "sizes",
+      "description": "192 zero bytes: worst case for COBS group splitting",
+      "wire_hex": "03010904c05a5a020108c0ffee11223344020701010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101035c8000",
+      "wire_len": 216,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 192,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 7,
+        "reply_to_seq": 0,
+        "payload_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "crc16": 23680
+      },
+      "semantic_scenario": "payload/heartbeat_wrong_length",
+      "payload_length_intentionally_invalid": true,
+      "notes": "Both maximum-payload vectors are exactly 216 wire bytes, which is the +1 COBS bound holding at both extremes."
+    },
+    {
+      "id": "sizes/largest_defined_payload",
+      "group": "sizes",
+      "description": "STATS_RESULT is the largest defined payload at 72 bytes",
+      "wire_hex": "03010f04485a5a020104c0ffee01010101020c020a01010201010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010331f300",
+      "wire_len": 96,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 15,
+        "type_name": "STATS_RESULT",
+        "flags": 0,
+        "len": 72,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 12,
+        "reply_to_seq": 10,
+        "payload_hex": "000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "crc16": 12787
+      },
+      "notes": "192 leaves more than 2.6x headroom over the largest defined payload without a second buffer size to justify."
+    },
+    {
+      "id": "byte_order/raw_code_positive_full_scale",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code 32767",
+      "wire_hex": "03010704145a5a020108c0ffee112233440214030401057fffd3830101010101033d09010101053e80fc6800",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "01007fffd3830000000000003d09000000003e80",
+        "crc16": 64616
+      },
+      "decoded_raw_code_signed": 32767,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/raw_code_negative_full_scale",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code -32768",
+      "wire_hex": "03010704145a5a020108c0ffee112233440214030401028003d3830101010101033d09010101053e80b9c300",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "01008000d3830000000000003d09000000003e80",
+        "crc16": 47555
+      },
+      "decoded_raw_code_signed": -32768,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/raw_code_minus_one",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code -1",
+      "wire_hex": "03010704145a5a020108c0ffee11223344021403040105ffffd3830101010101033d09010101053e801b7700",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "0100ffffd3830000000000003d09000000003e80",
+        "crc16": 7031
+      },
+      "decoded_raw_code_signed": -1,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/raw_code_plus_one",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code 1",
+      "wire_hex": "03010704145a5a020108c0ffee112233440214030401010401d3830101010101033d09010101053e804e3e00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "01000001d3830000000000003d09000000003e80",
+        "crc16": 20030
+      },
+      "decoded_raw_code_signed": 1,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/raw_code_zero",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code 0",
+      "wire_hex": "03010704145a5a020108c0ffee112233440214030401010103d3830101010101033d09010101053e805edc00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "01000000d3830000000000003d09000000003e80",
+        "crc16": 24284
+      },
+      "decoded_raw_code_signed": 0,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/raw_code_swap_discriminator",
+      "group": "byte_order",
+      "description": "signed two's-complement raw_code 4660",
+      "wire_hex": "03010704145a5a020108c0ffee112233440214030401051234d3830101010101033d09010101053e803deb00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 20,
+        "reply_to_seq": 4,
+        "payload_hex": "01001234d3830000000000003d09000000003e80",
+        "crc16": 15851
+      },
+      "decoded_raw_code_signed": 4660,
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. SBAS444E section 8.3.3 makes slightly negative single-ended codes legitimate, so a negative code is not an error."
+    },
+    {
+      "id": "byte_order/timestamp_zero_and_max",
+      "group": "byte_order",
+      "description": "t_start_us = 0 is a valid free-running counter value, not 'unknown'; t_result_us at the u32 maximum",
+      "wire_hex": "03010704145a5a020108c0ffee112233440215030402010464e38301010101010102010107ffffffffaa5a00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 21,
+        "reply_to_seq": 4,
+        "payload_hex": "02000064e38300000000000000010000ffffffff",
+        "crc16": 43610
+      },
+      "notes": "No timestamp field has a reserved sentinel. Only differences are meaningful, and never across host and device clocks."
+    },
+    {
+      "id": "byte_order/asymmetric_identities",
+      "group": "byte_order",
+      "description": "every identity field holds a distinct ascending pattern, pinning the offsets of session, boot, run, seq and reply_to_seq",
+      "wire_hex": "03010a19050102030405060708090a0b0c0d0e0f100701020304a72000",
+      "wire_len": 29,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 10,
+        "type_name": "HEARTBEAT_ACK",
+        "flags": 0,
+        "len": 5,
+        "session_id": 16909060,
+        "boot_id": 84281096,
+        "run_id": 151653132,
+        "seq": 3342,
+        "reply_to_seq": 3856,
+        "payload_hex": "0701020304",
+        "crc16": 42784
+      },
+      "notes": "Byte-order discriminators: each value differs from its own byte-swap, so a wrong-endian implementation cannot pass. seq 0x0D0E and reply_to_seq 0x0F10 differ, so header offsets 16..17 and 18..19 cannot be confused."
+    },
+    {
+      "id": "correlation/heartbeat_ack_for_seq_12",
+      "group": "correlation",
+      "description": "device ACK correlated to heartbeat 12; it cannot satisfy heartbeat 13",
+      "wire_hex": "03010a04055a5a020108c0ffee11223344021e030c03060dbba0b9d800",
+      "wire_len": 29,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 10,
+        "type_name": "HEARTBEAT_ACK",
+        "flags": 0,
+        "len": 5,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 30,
+        "reply_to_seq": 12,
+        "payload_hex": "03000dbba0",
+        "crc16": 47576
+      },
+      "semantic_scenario": "correlation/delayed_ack_cannot_satisfy_next",
+      "notes": "Independent per-direction counters alone cannot say which request a reply answers; reply_to_seq does."
+    },
+    {
+      "id": "correlation/host_request_with_nonzero_reply_to_seq",
+      "group": "correlation",
+      "description": "host request illegally correlating to something",
+      "wire_hex": "03010901035a5a020108c0ffee11223344020d040793c500",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 13,
+        "reply_to_seq": 7,
+        "payload_hex": "",
+        "crc16": 37829
+      },
+      "semantic_scenario": "payload/host_request_correlation_field_illegal",
+      "notes": "Host requests must carry reply_to_seq = 0. This is a header field fault the semantic layer reports as TE_PAYLOAD."
+    },
+    {
+      "id": "correlation/device_reply_without_correlation",
+      "group": "correlation",
+      "description": "unsolicited device response carrying reply_to_seq = 0",
+      "wire_hex": "030106040b5a5a020108c0ffee11223344021f010a20212223242526270401036eca00",
+      "wire_len": 35,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 6,
+        "type_name": "RUN_ACCEPTED",
+        "flags": 0,
+        "len": 11,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 31,
+        "reply_to_seq": 0,
+        "payload_hex": "2021222324252627040000",
+        "crc16": 28362
+      },
+      "semantic_scenario": "correlation/unsolicited_reply_ignored",
+      "notes": "Every device response must correlate. The host ignores and counts this rather than treating it as an admission."
+    },
+    {
+      "id": "correlation/sample_names_admitting_run_start",
+      "group": "correlation",
+      "description": "SAMPLE correlates to the admitting RUN_START sequence, not to a request of its own",
+      "wire_hex": "03010704145a5a020108c0ffee11223344022003040305fff9f38301039c400103dac001010105df7069e200",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 32,
+        "reply_to_seq": 4,
+        "payload_hex": "0300fff9f38300009c400000dac000000000df70",
+        "crc16": 27106
+      },
+      "notes": "RUN_COMPLETE uses the same rule, so a run's whole output is attributable to one admission."
+    },
+    {
+      "id": "correlation/error_echoes_offending_request",
+      "group": "correlation",
+      "description": "ERROR names the offending request in both the header correlation and the payload",
+      "wire_hex": "03010d04065a5a020104c0ffee010101010221052c08040501042ce15e00",
+      "wire_len": 30,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 13,
+        "type_name": "ERROR",
+        "flags": 0,
+        "len": 6,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 33,
+        "reply_to_seq": 44,
+        "payload_hex": "08040500002c",
+        "crc16": 57694
+      },
+      "notes": "offending_seq and reply_to_seq agree by construction; an ERROR is only emitted for a trusted, response-eligible request."
+    },
+    {
+      "id": "duplicate/exact_retransmission",
+      "group": "duplicates",
+      "description": "byte-identical retransmission of the last accepted command",
+      "wire_hex": "03010b04015a5a020108c0ffee1122334402320104019c3c00",
+      "wire_len": 25,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 11,
+        "type_name": "ABORT",
+        "flags": 0,
+        "len": 1,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 50,
+        "reply_to_seq": 0,
+        "payload_hex": "01",
+        "crc16": 39996
+      },
+      "semantic_scenario": "duplicate/exact_retransmission_serves_cache",
+      "notes": "The receiver compares the complete validated logical bytes, re-sends the cached response and starts nothing new."
+    },
+    {
+      "id": "duplicate/sample_crc_collision_a",
+      "group": "duplicates",
+      "description": "first of two different SAMPLE frames sharing seq 40 and CRC 0xFB1F",
+      "wire_hex": "03010704145a5a020108c0ffee112233440228020401051234c3830103102101034268010101054844fb1f00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 40,
+        "reply_to_seq": 4,
+        "payload_hex": "00001234c3830000102100004268000000004844",
+        "crc16": 64287
+      },
+      "collision_partner": "duplicate/sample_crc_collision_b",
+      "shared_crc16": 64287,
+      "notes": "Searched, not assumed. CRC equality is a transport integrity check, never content identity."
+    },
+    {
+      "id": "duplicate/sample_crc_collision_b",
+      "group": "duplicates",
+      "description": "second frame with the same seq and the same CRC 0xFB1F but different timestamp bytes",
+      "wire_hex": "03010704145a5a020108c0ffee112233440228020401051234c3830201010101034268010101054844fb1f00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 40,
+        "reply_to_seq": 4,
+        "payload_hex": "00001234c3830001000000004268000000004844",
+        "crc16": 64287
+      },
+      "semantic_scenario": "duplicate/host_same_crc_different_bytes_rejected",
+      "collision_partner": "duplicate/sample_crc_collision_a",
+      "shared_crc16": 64287,
+      "notes": "Accepting this as a retransmission of the first would let a stale or forged frame pass as identical content. Rejected by the host, which compares complete logical bytes."
+    },
+    {
+      "id": "duplicate/run_start_crc_collision_a",
+      "group": "duplicates",
+      "description": "first of two RUN_START frames naming different recipes but sharing seq 4 and CRC 0x55DD",
+      "wire_hex": "03010504385a5a020108c0ffee112233440204011d202122232425262728292a2b2c2d2e2f303132333435363738393a3b0108102104040101480103641901034e200107753003e8030101010355dd00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 4,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b0000102104040101480000641900004e200000753003e80301000000",
+        "crc16": 21981
+      },
+      "collision_partner": "duplicate/run_start_crc_collision_b",
+      "shared_crc16": 21981,
+      "notes": "The sharpest form of the A1 defect: the two frames differ in recipe_sha256, the field that decides what is measured."
+    },
+    {
+      "id": "duplicate/run_start_crc_collision_b",
+      "group": "duplicates",
+      "description": "second RUN_START, different recipe, same seq and same CRC 0x55DD",
+      "wire_hex": "03010504385a5a020108c0ffee112233440204011d202122232425262728292a2b2c2d2e2f303132333435363738393a3b0201010604040101480103641901034e200107753003e8030101010355dd00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 4,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b0001000004040101480000641900004e200000753003e80301000000",
+        "crc16": 21981
+      },
+      "semantic_scenario": "duplicate/same_crc_different_recipe_rejected",
+      "collision_partner": "duplicate/run_start_crc_collision_a",
+      "shared_crc16": 21981,
+      "notes": "Under CRC-equality caching the device would answer the stored RUN_ACCEPTED echoing the FIRST recipe while the host believed the second was admitted. Exact logical-byte comparison closes this."
+    },
+    {
+      "id": "duplicate/same_seq_different_bytes",
+      "group": "duplicates",
+      "description": "same sequence, different reason code and a different CRC",
+      "wire_hex": "03010b04015a5a020108c0ffee112233440232010402ac5f00",
+      "wire_len": 25,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 11,
+        "type_name": "ABORT",
+        "flags": 0,
+        "len": 1,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 50,
+        "reply_to_seq": 0,
+        "payload_hex": "02",
+        "crc16": 44127
+      },
+      "semantic_scenario": "duplicate/same_seq_different_bytes_rejected",
+      "notes": "A stale ABORT reusing a sequence must never be mistaken for a retransmission of a different command."
+    },
+    {
+      "id": "duplicate/stale_outside_cache",
+      "group": "duplicates",
+      "description": "a correctly formed earlier command arriving after newer traffic",
+      "wire_hex": "03010901035a5a020108c0ffee112233440230010364d600",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 48,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 25814
+      },
+      "semantic_scenario": "duplicate/stale_outside_cache_rejected",
+      "notes": "The cache holds only the last accepted command, so an older command is rejected rather than re-executed."
+    },
+    {
+      "id": "reject/reserved_flag_bit",
+      "group": "syntax_rejection",
+      "description": "reserved flags bit 0 set",
+      "wire_hex": "04010901035a5a020108c0ffee1122334402050103bab200",
+      "wire_len": 24,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 1,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 47794
+      },
+      "expected_local_class": "TE_RESERVED_BITS",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_RESERVED_BITS",
+          "detail": "HEADER_FLAGS"
+        }
+      ],
+      "notes": "Strict rejection: a receiver that ignored an unknown modifier could store a misinterpreted result."
+    },
+    {
+      "id": "reject/unknown_version",
+      "group": "syntax_rejection",
+      "description": "ver = 2",
+      "wire_hex": "03020901035a5a020108c0ffee1122334402050103145600",
+      "wire_len": 24,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 2,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 5206
+      },
+      "expected_local_class": "TE_VERSION",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_VERSION",
+          "detail": "UNKNOWN_VERSION"
+        }
+      ],
+      "notes": "A version-1 receiver refuses rather than partially interoperating."
+    },
+    {
+      "id": "reject/unknown_type",
+      "group": "syntax_rejection",
+      "description": "type 0x40 is unassigned",
+      "wire_hex": "03014004045a5a020108c0ffee112233440205010101010103bf6e00",
+      "wire_len": 28,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 64,
+        "type_name": "UNASSIGNED",
+        "flags": 0,
+        "len": 4,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "00000000",
+        "crc16": 49006
+      },
+      "expected_local_class": "TE_UNKNOWN_TYPE",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_UNKNOWN_TYPE",
+          "detail": "UNASSIGNED_TYPE"
+        }
+      ]
+    },
+    {
+      "id": "reject/length_above_maximum",
+      "group": "syntax_rejection",
+      "description": "declared len 200 exceeds the 192 ceiling and is rejected on the length field alone",
+      "wire_hex": "03010904c85a5a020108c0ffee112233440205010b1111111111111111874500",
+      "wire_len": 32,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 200,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "1111111111111111",
+        "crc16": 34629
+      },
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "LEN_ABOVE_MAX"
+        }
+      ]
+    },
+    {
+      "id": "reject/length_mismatch_too_long",
+      "group": "syntax_rejection",
+      "description": "declared len 9 with 8 carried payload bytes",
+      "wire_hex": "03010904095a5a020108c0ffee112233440205010b111111111111111173c100",
+      "wire_len": 32,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 9,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "1111111111111111",
+        "crc16": 29633
+      },
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "LEN_MISMATCH"
+        }
+      ],
+      "notes": "COBS yields the exact decoded length, so len is checked structurally and never used to size a copy."
+    },
+    {
+      "id": "reject/length_mismatch_too_short",
+      "group": "syntax_rejection",
+      "description": "declared len 7 with 8 carried payload bytes",
+      "wire_hex": "03010904075a5a020108c0ffee112233440205010b1111111111111111f3ba00",
+      "wire_len": 32,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 7,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 5,
+        "reply_to_seq": 0,
+        "payload_hex": "1111111111111111",
+        "crc16": 62394
+      },
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "LEN_MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "reject/corrupted_payload_byte",
+      "group": "syntax_rejection",
+      "description": "one payload byte flipped in transit",
+      "wire_hex": "03010704145a5a020108c0ffee112233440205020401051334c383010303e801034268010101054844e7b900",
+      "wire_len": 44,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_INTEGRITY",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_INTEGRITY",
+          "detail": "CRC_MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "reject/corrupted_crc",
+      "group": "syntax_rejection",
+      "description": "the CRC field itself corrupted",
+      "wire_hex": "03010704145a5a020108c0ffee112233440205020401051234c383010303e801034268010101054844e74600",
+      "wire_len": 44,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_INTEGRITY",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_INTEGRITY",
+          "detail": "CRC_MISMATCH"
+        }
+      ]
+    },
+    {
+      "id": "reject/corrupted_session_byte",
+      "group": "syntax_rejection",
+      "description": "session_id corrupted in transit",
+      "wire_hex": "03010704141a5a020108c0ffee112233440205020401051234c383010303e801034268010101054844e7b900",
+      "wire_len": 44,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "semantic_scenario": "response/corrupt_identity_is_silent",
+      "expected_local_class": "TE_INTEGRITY",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_INTEGRITY",
+          "detail": "CRC_MISMATCH"
+        }
+      ],
+      "notes": "Reported as TE_INTEGRITY, never TE_IDENTITY: the CRC fails first and the corrupted identity is never trusted enough to compare. Contract revision 2 also sends no ERROR for it, because its type and sequence cannot be trusted either."
+    },
+    {
+      "id": "reject/frame_shorter_than_minimum",
+      "group": "syntax_rejection",
+      "description": "an 18-byte block cannot hold a 22-byte minimum frame",
+      "wire_hex": "03010901035a5a02010ac0ffee11223344123400",
+      "wire_len": 20,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "SHORT_FRAME"
+        }
+      ]
+    },
+    {
+      "id": "framing/truncated_no_delimiter",
+      "group": "framing",
+      "description": "a frame cut short with no delimiter: not a whole frame yet",
+      "wire_hex": "03010901035a5a020108",
+      "wire_len": 10,
+      "expected_syntax": "incomplete",
+      "origin": "synthetic",
+      "notes": "The parser must not act on it. Its age starts at the first non-zero byte and expires after 2000 ms even if no further byte ever arrives."
+    },
+    {
+      "id": "framing/truncated_with_delimiter",
+      "group": "framing",
+      "description": "a frame cut short and then delimited",
+      "wire_hex": "03010901035a5a02010800",
+      "wire_len": 11,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        }
+      ]
+    },
+    {
+      "id": "framing/cobs_group_overrun",
+      "group": "framing",
+      "description": "a code byte claiming more bytes than the block holds",
+      "wire_hex": "08010200",
+      "wire_len": 4,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        }
+      ]
+    },
+    {
+      "id": "framing/zero_inside_block",
+      "group": "framing",
+      "description": "an encoded block cannot be produced containing an interior zero; this stream therefore splits into two short blocks",
+      "wire_hex": "050100020300",
+      "wire_len": 6,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        },
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "SHORT_FRAME"
+        }
+      ]
+    },
+    {
+      "id": "framing/empty_block_delimiter_only",
+      "group": "framing",
+      "description": "a lone delimiter on an idle or freshly opened line",
+      "wire_hex": "00",
+      "wire_len": 1,
+      "expected_syntax": "ignore",
+      "origin": "synthetic",
+      "notes": "Consumed silently. Answering every stray delimiter would create an error storm, and an idle line legitimately carries delimiters."
+    },
+    {
+      "id": "framing/delimiter_run_then_valid",
+      "group": "framing",
+      "description": "four idle delimiters followed by a good frame",
+      "wire_hex": "0000000003010901035a5a020108c0ffee11223344023c010311b700",
+      "wire_len": 28,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "notes": "Idle delimiters neither start a partial-frame timer nor produce errors."
+    },
+    {
+      "id": "framing/oversize_no_delimiter",
+      "group": "framing",
+      "description": "219 non-zero bytes with no delimiter: the collector stops buffering and drops to the next delimiter",
+      "wire_hex": "414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141",
+      "wire_len": 219,
+      "expected_syntax": "incomplete",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_oversize_events": 1,
+      "expected_parser_state_after": "DROP_UNTIL_DELIMITER",
+      "expected_discard_events": [
+        {
+          "kind": "dropped",
+          "class": "TE_FRAMING",
+          "detail": "BLOCK_OVERSIZE"
+        }
+      ],
+      "notes": "Storage stays bounded and an oversize event is counted. No finite recovery time is claimed for a stream that never contains another delimiter."
+    },
+    {
+      "id": "framing/oversize_then_delimiter_then_good",
+      "group": "framing",
+      "description": "oversize garbage, its delimiter, then a good frame that must be accepted",
+      "wire_hex": "4141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141410003010901035a5a020108c0ffee11223344023d0103268700",
+      "wire_len": 244,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "expected_oversize_events": 1,
+      "expected_accepted_frames": 1,
+      "expected_discard_events": [
+        {
+          "kind": "dropped",
+          "class": "TE_FRAMING",
+          "detail": "BLOCK_OVERSIZE"
+        }
+      ],
+      "notes": "The delimiter that ends the dropped run is consumed by the drop, so the following frame is not swallowed with it."
+    },
+    {
+      "id": "framing/bad_crc_then_two_good",
+      "group": "framing",
+      "description": "a CRC failure followed by two successive good frames",
+      "wire_hex": "03010901035a5a020108c0ffee11223344023b010101010003010901035a5a020108c0ffee11223344023d010326870003010901035a5a020108c0ffee11223344023e01037fd700",
+      "wire_len": 72,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_INTEGRITY",
+          "detail": "CRC_MISMATCH"
+        }
+      ],
+      "notes": "The bad frame's delimiter was already consumed when the CRC was checked, so the parser returns immediately to COLLECT instead of discarding the next good frame."
+    },
+    {
+      "id": "framing/bad_cobs_then_two_good",
+      "group": "framing",
+      "description": "a malformed encoded block followed by two good frames",
+      "wire_hex": "0901020003010901035a5a020108c0ffee11223344023d010326870003010901035a5a020108c0ffee11223344023e01037fd700",
+      "wire_len": 52,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        }
+      ]
+    },
+    {
+      "id": "framing/noise_then_valid",
+      "group": "framing",
+      "description": "random non-zero noise, a delimiter, then a valid frame",
+      "wire_hex": "778899aa0003010901035a5a020108c0ffee11223344023c010311b700",
+      "wire_len": 29,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        }
+      ]
+    },
+    {
+      "id": "framing/valid_noise_valid",
+      "group": "framing",
+      "description": "good frame, noise, good frame",
+      "wire_hex": "03010901035a5a020108c0ffee11223344023c010311b700dead0003010901035a5a020108c0ffee11223344023d0103268700",
+      "wire_len": 51,
+      "expected_syntax": "mixed",
+      "origin": "synthetic",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        }
+      ]
+    },
+    {
+      "id": "framing/two_frames_one_chunk",
+      "group": "framing",
+      "description": "two complete frames delivered in a single receive chunk",
+      "wire_hex": "03010901035a5a020108c0ffee11223344023c010311b70003010901035a5a020108c0ffee11223344023d0103268700",
+      "wire_len": 48,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "expected_accepted_frames": 2,
+      "notes": "A parser step must yield at most one frame event at a time, so a large chunk cannot build an unbounded result list."
+    },
+    {
+      "id": "framing/inserted_delimiter",
+      "group": "framing",
+      "description": "corruption inserts a zero inside a frame, splitting it into two invalid blocks",
+      "wire_hex": "03010901035a5a02000108c0ffee11223344023c010311b700",
+      "wire_len": 25,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_FRAMING",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "COBS_STRUCTURE"
+        },
+        {
+          "kind": "rejected",
+          "class": "TE_FRAMING",
+          "detail": "SHORT_FRAME"
+        }
+      ],
+      "notes": "An inserted delimiter is a corruption, not a genuine boundary. A delimiter is a candidate boundary; nothing more."
+    },
+    {
+      "id": "framing/deleted_delimiter",
+      "group": "framing",
+      "description": "corruption removes the delimiter between two good frames, merging them into one oversize-but-decodable block",
+      "wire_hex": "03010901035a5a020108c0ffee11223344023c010311b703010901035a5a020108c0ffee11223344023d0103268700",
+      "wire_len": 47,
+      "expected_syntax": "reject",
+      "origin": "synthetic",
+      "expected_local_class": "TE_INTEGRITY",
+      "expected_discard_events": [
+        {
+          "kind": "rejected",
+          "class": "TE_INTEGRITY",
+          "detail": "CRC_MISMATCH"
+        }
+      ],
+      "notes": "Both frames are lost. The merged block still decodes as COBS and its length lands inside 22..214, so the frozen check order reaches the CRC and reports TE_INTEGRITY rather than TE_FRAMING. Deleting a delimiter cannot be repaired by the receiver, only detected."
+    },
+    {
+      "id": "framing/endless_noise_bounded_sample",
+      "group": "framing",
+      "description": "700 non-zero bytes standing in for an endless stream with no delimiter",
+      "wire_hex": "31323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637313233343536373132333435363731323334353637",
+      "wire_len": 700,
+      "expected_syntax": "incomplete",
+      "origin": "synthetic",
+      "expected_oversize_events": 1,
+      "expected_parser_state_after": "DROP_UNTIL_DELIMITER",
+      "expected_discard_events": [
+        {
+          "kind": "dropped",
+          "class": "TE_FRAMING",
+          "detail": "BLOCK_OVERSIZE"
+        }
+      ],
+      "notes": "Exactly one oversize event: the counter records one overflow, not one per discarded byte, and the receiver stays in DROP_UNTIL_DELIMITER for every remaining byte. Guaranteed: bounded storage, bounded per-byte work and counted drops. NOT guaranteed: recovery within any finite time."
+    },
+    {
+      "id": "payload/profile_2_reserved",
+      "group": "payload_validation",
+      "description": "profile 2 is reserved and rejected, not approximated",
+      "wire_hex": "03010504385a5a020108c0ffee1122334402460126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480103641901034e200107753003e80302010103f50e00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 70,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480000641900004e200000753003e80302000000",
+        "crc16": 62734
+      },
+      "semantic_scenario": "payload/profile_2_rejected",
+      "notes": "Listing a profile ID does not define its payload, schedule or timing contract."
+    },
+    {
+      "id": "payload/profile_3_reserved",
+      "group": "payload_validation",
+      "description": "profile 3 is reserved; polling must not stand in for ALERT/RDY qualification",
+      "wire_hex": "03010504385a5a020108c0ffee1122334402470126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480103641901034e200107753003e8030301010326e400",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 71,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480000641900004e200000753003e80303000000",
+        "crc16": 9956
+      },
+      "semantic_scenario": "payload/profile_3_rejected"
+    },
+    {
+      "id": "payload/profile_zero",
+      "group": "payload_validation",
+      "description": "profile 0 is not a profile",
+      "wire_hex": "03010504385a5a020108c0ffee1122334402480126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480103641901034e200106753003e803010101038d9400",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 72,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480000641900004e200000753003e80300000000",
+        "crc16": 36244
+      },
+      "semantic_scenario": "payload/profile_0_rejected"
+    },
+    {
+      "id": "payload/profile_1_wrong_rate",
+      "group": "payload_validation",
+      "description": "profile 1 with rate_code 7 (860 SPS) instead of 4",
+      "wire_hex": "03010504385a5a020108c0ffee1122334402490126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04070101480103641901034e200107753003e80301010103f16300",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 73,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04070101480000641900004e200000753003e80301000000",
+        "crc16": 61795
+      },
+      "semantic_scenario": "payload/profile_field_mismatch_rate",
+      "notes": "Every profile-1 field is exact. A device must never substitute a default for a mismatch."
+    },
+    {
+      "id": "payload/profile_1_wrong_address",
+      "group": "payload_validation",
+      "description": "profile 1 with addr7 0x49 instead of the required 0x48",
+      "wire_hex": "03010504385a5a020108c0ffee11223344024a0126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101490103641901034e200107753003e80301010103940e00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 74,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101490000641900004e200000753003e80301000000",
+        "crc16": 37902
+      },
+      "semantic_scenario": "payload/profile_field_mismatch_address",
+      "notes": "D13 lets the driver address 0x48..0x4B; profile 1 is the narrower configuration and requires 0x48. The actual strap is unknown until intake (Q02)."
+    },
+    {
+      "id": "payload/run_start_reserved_nonzero",
+      "group": "payload_validation",
+      "description": "RUN_START reserved tail is not zero",
+      "wire_hex": "03010504385a5a020108c0ffee11223344024b0126202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480103641901034e200107753003e8030102010337d200",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 5,
+        "type_name": "RUN_START",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 75,
+        "reply_to_seq": 0,
+        "payload_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f04040101480000641900004e200000753003e80301000100",
+        "crc16": 14290
+      },
+      "semantic_scenario": "payload/reserved_nonzero_rejected"
+    },
+    {
+      "id": "payload/sample_non_ok_status",
+      "group": "payload_validation",
+      "description": "SAMPLE carrying a non-OK driver status",
+      "wire_hex": "03010704145a5a020108c0ffee11223344024c020401051234c383010303e801044268060101054844d6b000",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 76,
+        "reply_to_seq": 4,
+        "payload_hex": "00001234c383000003e800004268060000004844",
+        "crc16": 54960
+      },
+      "semantic_scenario": "payload/sample_non_ok_status_rejected",
+      "notes": "A SAMPLE is emitted only for a successful conversion, so the field can only ever be DS_OK. A non-OK value makes the sample invalid; it is never stored and never counts toward completion."
+    },
+    {
+      "id": "payload/sample_reserved_nonzero",
+      "group": "payload_validation",
+      "description": "SAMPLE reserved byte at offset 15 is not zero",
+      "wire_hex": "03010704145a5a020108c0ffee11223344024d020401051234c383010303e801034268020101054844940b00",
+      "wire_len": 44,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 7,
+        "type_name": "SAMPLE",
+        "flags": 0,
+        "len": 20,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 77,
+        "reply_to_seq": 4,
+        "payload_hex": "00001234c383000003e800004268000100004844",
+        "crc16": 37899
+      },
+      "semantic_scenario": "payload/reserved_nonzero_rejected"
+    },
+    {
+      "id": "payload/selftest_overall_out_of_range",
+      "group": "payload_validation",
+      "description": "selftest overall = 9 is outside the defined enumeration",
+      "wire_hex": "03010404095a5a020104c0ffee01010101024e0302090201020101010103bb1200",
+      "wire_len": 33,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 4,
+        "type_name": "SELFTEST_RESULT",
+        "flags": 0,
+        "len": 9,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 78,
+        "reply_to_seq": 2,
+        "payload_hex": "090001000100000000",
+        "crc16": 47890
+      },
+      "semantic_scenario": "payload/enum_out_of_range_rejected"
+    },
+    {
+      "id": "payload/capability_reserved_bit",
+      "group": "payload_validation",
+      "description": "capability_flags bit 5 is reserved and must be zero",
+      "wire_hex": "03010204385a5a020104c0ffee01010101024f02011301deadbeef42454e43482d4d53504d302d41010101010112200102030405060708a1b2c3d4e5f60718010101010101010101010105c0040d3c00",
+      "wire_len": 80,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 2,
+        "type_name": "HELLO_ACK",
+        "flags": 0,
+        "len": 56,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 79,
+        "reply_to_seq": 1,
+        "payload_hex": "0001deadbeef42454e43482d4d53504d302d41000000000000200102030405060708a1b2c3d4e5f60718000000000000000000000000c004",
+        "crc16": 3388
+      },
+      "semantic_scenario": "payload/capability_reserved_rejected"
+    },
+    {
+      "id": "payload/run_id_zero_during_run",
+      "group": "payload_validation",
+      "description": "run-scoped traffic carrying run_id 0 while a run is active",
+      "wire_hex": "03010901035a5a020104c0ffee0101010102500103f2cd00",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 9,
+        "type_name": "HEARTBEAT",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 80,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 62157
+      },
+      "semantic_scenario": "identity/run_id_zero_during_run",
+      "notes": "run_id 0 means 'no run' and is legal only outside RS_RUNNING."
+    },
+    {
+      "id": "payload/error_detail_unknown",
+      "group": "payload_validation",
+      "description": "ERROR carrying a detail value outside the TE_PAYLOAD namespace",
+      "wire_hex": "03010d04065a5a020104c0ffee0101010102510549097f0501044908e200",
+      "wire_len": 30,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 13,
+        "type_name": "ERROR",
+        "flags": 0,
+        "len": 6,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 81,
+        "reply_to_seq": 73,
+        "payload_hex": "097f05000049",
+        "crc16": 2274
+      },
+      "semantic_scenario": "payload/error_detail_unknown_rejected",
+      "notes": "error_detail is a class-local namespace; unknown values are rejected rather than logged as a recognised cause."
+    },
+    {
+      "id": "payload/hello_with_nonzero_boot",
+      "group": "payload_validation",
+      "description": "HELLO is the only frame permitted to carry boot_id 0, and it must",
+      "wire_hex": "03010104085a5a020104c0ffee010101010252010102010801deadbeef8e3200",
+      "wire_len": 32,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 1,
+        "type_name": "HELLO",
+        "flags": 0,
+        "len": 8,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 82,
+        "reply_to_seq": 0,
+        "payload_hex": "00010001deadbeef",
+        "crc16": 36402
+      },
+      "semantic_scenario": "identity/hello_nonzero_boot_rejected"
+    },
+    {
+      "id": "stats/saturated_counters",
+      "group": "stats",
+      "description": "two counters at UINT32_MAX",
+      "wire_hex": "03010f04485a5a020104c0ffee01010101025a0259010b3039ffffffffffffffff010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010407d92800",
+      "wire_len": 96,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 15,
+        "type_name": "STATS_RESULT",
+        "flags": 0,
+        "len": 72,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 90,
+        "reply_to_seq": 89,
+        "payload_hex": "00003039ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007",
+        "crc16": 55592
+      },
+      "decoded_counters": {
+        "rejected_TE_FRAMING": 4294967295,
+        "rejected_TE_INTEGRITY": 4294967295,
+        "accepted": 12345,
+        "sequence_gaps": 7
+      },
+      "notes": "Counters saturate rather than wrap. A saturated counter is an unknown-magnitude count, not a measured total, and it blocks any T10 claim that needs complete diagnostics."
+    },
+    {
+      "id": "stats/all_zero_snapshot",
+      "group": "stats",
+      "description": "an all-zero snapshot from a device that has only just booted",
+      "wire_hex": "03010f04485a5a020104c0ffee01010101025b0259010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010103314800",
+      "wire_len": 96,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 15,
+        "type_name": "STATS_RESULT",
+        "flags": 0,
+        "len": 72,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 91,
+        "reply_to_seq": 89,
+        "payload_hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "crc16": 12616
+      },
+      "notes": "Zero is a known zero only because a valid snapshot said so. A missing snapshot stays unknown and is never logged as zero."
+    },
+    {
+      "id": "stats/request_during_run",
+      "group": "stats",
+      "description": "STATS_REQ carrying a non-zero run_id while a run is active",
+      "wire_hex": "03010e01035a5a020108c0ffee11223344025c0103b0c300",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 14,
+        "type_name": "STATS_REQ",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "seq": 92,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 45251
+      },
+      "semantic_scenario": "stats/refused_during_run",
+      "notes": "STATS must not become a hidden run or selftest poll. Its header run_id is always 0 and it is legal only in a bound quiescent state."
+    },
+    {
+      "id": "stats/request_during_selftest",
+      "group": "stats",
+      "description": "STATS_REQ while the device is running its selftest",
+      "wire_hex": "03010e01035a5a020104c0ffee01010101025d01038a8300",
+      "wire_len": 24,
+      "expected_syntax": "accept",
+      "origin": "synthetic",
+      "decoded": {
+        "ver": 1,
+        "type": 14,
+        "type_name": "STATS_REQ",
+        "flags": 0,
+        "len": 0,
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "seq": 93,
+        "reply_to_seq": 0,
+        "payload_hex": "",
+        "crc16": 35459
+      },
+      "semantic_scenario": "stats/refused_during_selftest"
+    }
+  ]
+}

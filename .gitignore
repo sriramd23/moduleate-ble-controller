@@ -1,0 +1,40 @@
+# Generated files and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+build-*/
+out/
+tmp/
+managed_components/
+sdkconfig.old
+*.elf
+*.bin
+*.map
+*.obj
+*.pdb
+*.exe
+*.db
+*.db-*
+*.sqlite3
+*.sqlite3-*
+*.log
+# Credentials and local editor state
+.env
+.env.*
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Private evidence and vendor material are curated separately
+evidence/
+vendor/
+docs/validation/
+*.sr
+*.pcap
+*.pcapng
+*invoice*
+*.pdf

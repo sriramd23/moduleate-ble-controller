@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "origin": "synthetic",
+  "profile": "bench-dc-sim-v1",
+  "channels": [
+    {"channel": 0, "reference_v": "0.66", "bound_v": "0.010"},
+    {"channel": 1, "reference_v": "1.32", "bound_v": "0.010"},
+    {"channel": 2, "reference_v": "1.98", "bound_v": "0.010"},
+    {"channel": 3, "reference_v": "2.64", "bound_v": "0.010"}
+  ]
+}

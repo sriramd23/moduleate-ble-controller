@@ -1,0 +1,6 @@
+# T15-PREP-22OCT instrumented bench overlay (root only, after review).
+# Layer LAST, after sdkconfig.defaults and sdkconfig.bench.defaults:
+#   idf.py -B build-qual -D SDKCONFIG=build-qual/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.bench.defaults;main/sdkconfig.qualification.defaults" build
+# Placed under main/ only because the task's allowed write paths exclude the
+# project directory. Without the bench overlay the option is unavailable.
+CONFIG_CONTROLLER_BLE_RUNTIME_QUAL_TRACE=y

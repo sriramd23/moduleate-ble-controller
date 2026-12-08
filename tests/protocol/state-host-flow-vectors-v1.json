@@ -1,0 +1,3483 @@
+{
+  "schema_version": 1,
+  "protocol_version": 1,
+  "contract_revision": 2,
+  "task": "T03A-R2-HOST-CORPUS",
+  "purpose": "Independent literal multi-event host lifecycle expectations",
+  "execution": "Authored expectations only; no model-under-test is imported.",
+  "evidence_origin": "synthetic only",
+  "state_field_note": "Every start and expected state is complete; pending contains only bounded active requests, each with consumed=false and explicit target/reason metadata where applicable. Expired requests are removed after one consumption.",
+  "flows": [
+    {
+      "id": "host/timeout_consumed_once_on_repeated_ticks",
+      "description": "RUN_START timeout is consumed once; a repeated tick is inert",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUN_PENDING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 5,
+            "type_name": "RUN_START",
+            "seq": 4,
+            "sent_ms": 9000,
+            "consumed": false
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 10000,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 10000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "run_timeout_teardown",
+            "expired": [
+              "RUN_START"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 10000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 10001
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "no_expiry",
+            "expired": []
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 10001,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/three_distinct_heartbeat_misses_teardown",
+      "description": "Three separately authorized heartbeat requests expire before recovery",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 9,
+            "type_name": "HEARTBEAT",
+            "seq": 13,
+            "sent_ms": 9000,
+            "consumed": false
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 10000,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 14,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 10000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "heartbeat_timeout",
+            "expired": [
+              "HEARTBEAT"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 1,
+            "now_ms": 10000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 14,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 1,
+              "missed_heartbeat": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_heartbeat",
+            "now_ms": 10000,
+            "seq": 14
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "heartbeat_sent"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 14,
+                "sent_ms": 10000,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 1,
+            "now_ms": 10000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 15,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 1,
+              "missed_heartbeat": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 11000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "heartbeat_timeout",
+            "expired": [
+              "HEARTBEAT"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 2,
+            "now_ms": 11000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 15,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 2,
+              "missed_heartbeat": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_heartbeat",
+            "now_ms": 11000,
+            "seq": 15
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "heartbeat_sent"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 15,
+                "sent_ms": 11000,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 2,
+            "now_ms": 11000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 16,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 2,
+              "missed_heartbeat": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 12000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "heartbeat_loss_teardown",
+            "expired": [
+              "HEARTBEAT"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 3,
+            "now_ms": 12000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 16,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 3,
+              "missed_heartbeat": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/aborted_accepts_matching_run_reason_correlation",
+      "description": "ABORTED is accepted only with matching run, reason and correlation",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 11,
+            "type_name": "ABORT",
+            "seq": 50,
+            "sent_ms": 1000,
+            "consumed": false,
+            "target_run_id": 287454020,
+            "reason_code": 7
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 1200,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 1201,
+            "wire_hex": "03010c04045a5a020108c0ffee11223344023c043207020103e7e100",
+            "logical_hex": "010c00045a5a000100c0ffee11223344003c003207020000e7e1",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 60,
+              "reply_to_seq": 50,
+              "payload_hex": "07020000",
+              "crc16": 59361
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "run_aborted"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "TERMINATED",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 1201,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 60,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee11223344003c003207020000e7e1",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/aborted_wrong_run_id_rejected",
+      "description": "ABORTED with a different run identity cannot terminate the run",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 11,
+            "type_name": "ABORT",
+            "seq": 50,
+            "sent_ms": 1000,
+            "consumed": false,
+            "target_run_id": 287454020,
+            "reason_code": 7
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 1200,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 1201,
+            "wire_hex": "03010c04045a5a020108c0ffee11223345023c0432070201030cc200",
+            "logical_hex": "010c00045a5a000100c0ffee11223345003c0032070200000cc2",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454021,
+              "seq": 60,
+              "reply_to_seq": 50,
+              "payload_hex": "07020000",
+              "crc16": 3266
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "run_identity_rejected"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 11,
+                "type_name": "ABORT",
+                "seq": 50,
+                "sent_ms": 1000,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "reason_code": 7
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 1201,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 60,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee11223345003c0032070200000cc2",
+            "counters": {
+              "rejected_TE_IDENTITY": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/aborted_reason_echo_rejected",
+      "description": "ABORTED with a non-echoed reason is rejected",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 11,
+            "type_name": "ABORT",
+            "seq": 50,
+            "sent_ms": 1000,
+            "consumed": false,
+            "target_run_id": 287454020,
+            "reason_code": 7
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 1200,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 1201,
+            "wire_hex": "03010c04045a5a020108c0ffee11223344023c043208020103330f00",
+            "logical_hex": "010c00045a5a000100c0ffee11223344003c003208020000330f",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 60,
+              "reply_to_seq": 50,
+              "payload_hex": "08020000",
+              "crc16": 13071
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "abort_reason_rejected"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 11,
+                "type_name": "ABORT",
+                "seq": 50,
+                "sent_ms": 1000,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "reason_code": 7
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 1201,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 60,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee11223344003c003208020000330f",
+            "counters": {
+              "rejected_TE_PAYLOAD": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/aborted_wrong_correlation_rejected",
+      "description": "ABORTED naming a non-pending request is rejected",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 11,
+            "type_name": "ABORT",
+            "seq": 50,
+            "sent_ms": 1000,
+            "consumed": false,
+            "target_run_id": 287454020,
+            "reason_code": 7
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 1200,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 1201,
+            "wire_hex": "03010c04045a5a020108c0ffee11223344023c0433070201034db000",
+            "logical_hex": "010c00045a5a000100c0ffee11223344003c0033070200004db0",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 60,
+              "reply_to_seq": 51,
+              "payload_hex": "07020000",
+              "crc16": 19888
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "correlation_rejected"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 11,
+                "type_name": "ABORT",
+                "seq": 50,
+                "sent_ms": 1000,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "reason_code": 7
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 1201,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 60,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee11223344003c0033070200004db0",
+            "counters": {
+              "rejected_TE_SEQUENCE": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/recovery_discards_stale_old_session_frame",
+      "description": "Old-session traffic after teardown cannot rebind or revive the run",
+      "start": {
+        "endpoint": "host",
+        "phase": "RECOVERING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": "ABORTED",
+        "missed_heartbeats": 0,
+        "now_ms": 5000,
+        "outbound_quiescent_ms": 5000,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 12,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 5001,
+            "wire_hex": "03010a04055a5a020108c0ffee112233440214030d030601e240516c00",
+            "logical_hex": "010a00055a5a000100c0ffee112233440014000d030001e240516c",
+            "decoded": {
+              "ver": 1,
+              "type": 10,
+              "type_name": "HEARTBEAT_ACK",
+              "flags": 0,
+              "len": 5,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 20,
+              "reply_to_seq": 13,
+              "payload_hex": "030001e240",
+              "crc16": 20844
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "discard_old_session_traffic"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 5001,
+            "outbound_quiescent_ms": 5000,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 12,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_STATE": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/recovery_quiet_boundary_then_fresh_rebind",
+      "description": "Quiet interval is strict; exact boundary creates a fresh session and nonce",
+      "start": {
+        "endpoint": "host",
+        "phase": "RECOVERING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": "ABORTED",
+        "missed_heartbeats": 0,
+        "now_ms": 5000,
+        "outbound_quiescent_ms": 5000,
+        "selftest_overall": 1,
+        "tx_seq": 20,
+        "last_rx_seq": 12,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "connect_attempt",
+            "now_ms": 7999,
+            "new_session_id": 1515847682,
+            "new_host_nonce": 324508639
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "quiet_interval_not_elapsed"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 7999,
+            "outbound_quiescent_ms": 5000,
+            "selftest_overall": 1,
+            "tx_seq": 20,
+            "last_rx_seq": 12,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "connect_attempt",
+            "now_ms": 8000,
+            "new_session_id": 1515847682,
+            "new_host_nonce": 324508639
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_fresh_hello"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "CONNECTING",
+            "session_id": 1515847682,
+            "boot_id": 0,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 1,
+                "type_name": "HELLO",
+                "seq": 1,
+                "sent_ms": 8000,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 8000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 8001,
+            "wire_hex": "03010204385a5a020204c0ffef0101010102010201130113579bdf4c502d4d53504d304733353037010101010101114649524d5741524544524956455230310b0101485755494430303105c004a22700",
+            "logical_hex": "010200385a5a000200c0ffef0000000000010001000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004a227",
+            "decoded": {
+              "ver": 1,
+              "type": 2,
+              "type_name": "HELLO_ACK",
+              "flags": 0,
+              "len": 56,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 1,
+              "payload_hex": "000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004",
+              "crc16": 41511
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "bind_fresh_session"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SESSION",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 8001,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010200385a5a000200c0ffef0000000000010001000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004a227",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/transport_quiescent_starts_quiet_interval",
+      "description": "Reconnect cannot begin before the full quiet interval",
+      "start": {
+        "endpoint": "host",
+        "phase": "RECOVERING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": "ABORTED",
+        "missed_heartbeats": 0,
+        "now_ms": 4000,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "transport_quiescent",
+            "now_ms": 4000
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "start_quiet_interval"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 4000,
+            "outbound_quiescent_ms": 4000,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "connect_attempt",
+            "now_ms": 6999
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "quiet_interval_not_elapsed"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 6999,
+            "outbound_quiescent_ms": 4000,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "connect_attempt",
+            "now_ms": 7000,
+            "new_session_id": 1515847682,
+            "new_host_nonce": 324508639
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_fresh_hello"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "CONNECTING",
+            "session_id": 1515847682,
+            "boot_id": 0,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 1,
+                "type_name": "HELLO",
+                "seq": 1,
+                "sent_ms": 7000,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 7000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/successful_selftest_run_samples_completion_next_run",
+      "description": "Successful HELLO-bound session runs selftest, four samples, completion, then queues the next run",
+      "start": {
+        "endpoint": "host",
+        "phase": "SESSION",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 0,
+        "pending": [],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 0,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 1,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 1,
+            "type": 3
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 1,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 1,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 2,
+            "wire_hex": "03010404095a5a020104c0ffee0101010102010301010204020401010103b77100",
+            "logical_hex": "010400095a5a000100c0ffee0000000000010001010004000400000000b771",
+            "decoded": {
+              "ver": 1,
+              "type": 4,
+              "type_name": "SELFTEST_RESULT",
+              "flags": 0,
+              "len": 9,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 1,
+              "payload_hex": "010004000400000000",
+              "crc16": 46961
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "record_selftest_pass"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "READY",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 2,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 2,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010400095a5a000100c0ffee0000000000010001010004000400000000b771",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 3,
+            "type": 5,
+            "run_id": 287454020,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+            "record_committed": true
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUN_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 5,
+                "type_name": "RUN_START",
+                "seq": 2,
+                "sent_ms": 3,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010400095a5a000100c0ffee0000000000010001010004000400000000b771",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 4,
+            "wire_hex": "030106040b5a5a020108c0ffee1122334402020b022021222324252627040103c37800",
+            "logical_hex": "0106000b5a5a000100c0ffee11223344000200022021222324252627040000c378",
+            "decoded": {
+              "ver": 1,
+              "type": 6,
+              "type_name": "RUN_ACCEPTED",
+              "flags": 0,
+              "len": 11,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 2,
+              "reply_to_seq": 2,
+              "payload_hex": "2021222324252627040000",
+              "crc16": 50040
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "run_admitted"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 4,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "0106000b5a5a000100c0ffee11223344000200022021222324252627040000c378",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 5,
+            "wire_hex": "03010704145a5a020108c0ffee112233440203020201010103c383010303e80103044c0101010504b028f200",
+            "logical_hex": "010700145a5a000100c0ffee112233440003000200000000c383000003e80000044c0000000004b028f2",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 3,
+              "reply_to_seq": 2,
+              "payload_hex": "00000000c383000003e80000044c0000000004b0",
+              "crc16": 10482
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000003e80000044c0000000004b0"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 3,
+            "last_rx_logical_hex": "010700145a5a000100c0ffee112233440003000200000000c383000003e80000044c0000000004b028f2",
+            "counters": {
+              "accepted": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 6,
+            "wire_hex": "03010704145a5a020108c0ffee112233440204030201010464d3830103044c010304b0010101050514d3a500",
+            "logical_hex": "010700145a5a000100c0ffee112233440004000201000064d3830000044c000004b0000000000514d3a5",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 4,
+              "reply_to_seq": 2,
+              "payload_hex": "01000064d3830000044c000004b0000000000514",
+              "crc16": 54181
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000003e80000044c0000000004b0"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d3830000044c000004b0000000000514"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 6,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 4,
+            "last_rx_logical_hex": "010700145a5a000100c0ffee112233440004000201000064d3830000044c000004b0000000000514d3a5",
+            "counters": {
+              "accepted": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 7,
+            "wire_hex": "03010704145a5a020108c0ffee1122334402050302020104c8e383010304b001030514010101050578aa3600",
+            "logical_hex": "010700145a5a000100c0ffee1122334400050002020000c8e383000004b000000514000000000578aa36",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 5,
+              "reply_to_seq": 2,
+              "payload_hex": "020000c8e383000004b000000514000000000578",
+              "crc16": 43574
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000003e80000044c0000000004b0"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d3830000044c000004b0000000000514"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e383000004b000000514000000000578"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 7,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 5,
+            "last_rx_logical_hex": "010700145a5a000100c0ffee1122334400050002020000c8e383000004b000000514000000000578aa36",
+            "counters": {
+              "accepted": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 8,
+            "wire_hex": "03010704145a5a020108c0ffee11223344020603020305012cf38301030514010305780101010505dc71d800",
+            "logical_hex": "010700145a5a000100c0ffee11223344000600020300012cf38300000514000005780000000005dc71d8",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 6,
+              "reply_to_seq": 2,
+              "payload_hex": "0300012cf38300000514000005780000000005dc",
+              "crc16": 29144
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000003e80000044c0000000004b0"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d3830000044c000004b0000000000514"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e383000004b000000514000000000578"
+              },
+              {
+                "channel_index": 3,
+                "sample_index": 0,
+                "payload_hex": "0300012cf38300000514000005780000000005dc"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 8,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 6,
+            "last_rx_logical_hex": "010700145a5a000100c0ffee11223344000600020300012cf38300000514000005780000000005dc71d8",
+            "counters": {
+              "accepted": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 9,
+            "wire_hex": "030108040c5a5a020108c0ffee112233440207050201040401010307d0010101037cec00",
+            "logical_hex": "0108000c5a5a000100c0ffee112233440007000201040400000007d0000000007cec",
+            "decoded": {
+              "ver": 1,
+              "type": 8,
+              "type_name": "RUN_COMPLETE",
+              "flags": 0,
+              "len": 12,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 7,
+              "reply_to_seq": 2,
+              "payload_hex": "01040400000007d000000000",
+              "crc16": 31980
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "commit_complete_run"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "TERMINATED",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 2,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000003e80000044c0000000004b0"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d3830000044c000004b0000000000514"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e383000004b000000514000000000578"
+              },
+              {
+                "channel_index": 3,
+                "sample_index": 0,
+                "payload_hex": "0300012cf38300000514000005780000000005dc"
+              }
+            ],
+            "run_outcome": "COMPLETED",
+            "missed_heartbeats": 0,
+            "now_ms": 9,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 7,
+            "last_rx_logical_hex": "0108000c5a5a000100c0ffee112233440007000201040400000007d0000000007cec",
+            "counters": {
+              "accepted": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 10,
+            "type": 5,
+            "run_id": 287454021,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+            "record_committed": true
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUN_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454021,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 5,
+                "type_name": "RUN_START",
+                "seq": 3,
+                "sent_ms": 10,
+                "consumed": false,
+                "target_run_id": 287454021,
+                "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 10,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 7,
+            "last_rx_logical_hex": "0108000c5a5a000100c0ffee112233440007000201040400000007d0000000007cec",
+            "counters": {
+              "accepted": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/full_hello_selftest_run_completion_next_run",
+      "description": "Fresh HELLO binding through selftest, four samples, completion and next run request",
+      "start": {
+        "endpoint": "host",
+        "phase": "RECOVERING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": "ABORTED",
+        "missed_heartbeats": 0,
+        "now_ms": 100,
+        "outbound_quiescent_ms": 100,
+        "selftest_overall": null,
+        "tx_seq": 1,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "connect_attempt",
+            "now_ms": 3100,
+            "new_session_id": 1515847682,
+            "new_host_nonce": 324508639
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_fresh_hello"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "CONNECTING",
+            "session_id": 1515847682,
+            "boot_id": 0,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 1,
+                "type_name": "HELLO",
+                "seq": 1,
+                "sent_ms": 3100,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 3100,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3101,
+            "wire_hex": "03010204385a5a020204c0ffef0101010102010201130113579bdf4c502d4d53504d304733353037010101010101114649524d5741524544524956455230310b0101485755494430303105c004a22700",
+            "logical_hex": "010200385a5a000200c0ffef0000000000010001000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004a227",
+            "decoded": {
+              "ver": 1,
+              "type": 2,
+              "type_name": "HELLO_ACK",
+              "flags": 0,
+              "len": 56,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 1,
+              "payload_hex": "000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004",
+              "crc16": 41511
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "bind_fresh_session"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SESSION",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 3101,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010200385a5a000200c0ffef0000000000010001000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004a227",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 3102,
+            "type": 3
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 2,
+                "sent_ms": 3102,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 3102,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 3,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010200385a5a000200c0ffef0000000000010001000113579bdf4c502d4d53504d304733353037000000000000004649524d574152454452495645523031000101485755494430303100c004a227",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3103,
+            "wire_hex": "03010404095a5a020204c0ffef0101010102020302010204020401010103457800",
+            "logical_hex": "010400095a5a000200c0ffef00000000000200020100040004000000004578",
+            "decoded": {
+              "ver": 1,
+              "type": 4,
+              "type_name": "SELFTEST_RESULT",
+              "flags": 0,
+              "len": 9,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 0,
+              "seq": 2,
+              "reply_to_seq": 2,
+              "payload_hex": "010004000400000000",
+              "crc16": 17784
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "record_selftest_pass"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "READY",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 0,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 3103,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "010400095a5a000200c0ffef00000000000200020100040004000000004578",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 3104,
+            "type": 5,
+            "run_id": 287454020,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+            "record_committed": true
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUN_PENDING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 5,
+                "type_name": "RUN_START",
+                "seq": 3,
+                "sent_ms": 3104,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3104,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "010400095a5a000200c0ffef00000000000200020100040004000000004578",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3105,
+            "wire_hex": "030106040b5a5a020208c0ffef1122334402030b032021222324252627040103d7da00",
+            "logical_hex": "0106000b5a5a000200c0ffef11223344000300032021222324252627040000d7da",
+            "decoded": {
+              "ver": 1,
+              "type": 6,
+              "type_name": "RUN_ACCEPTED",
+              "flags": 0,
+              "len": 11,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 3,
+              "reply_to_seq": 3,
+              "payload_hex": "2021222324252627040000",
+              "crc16": 55258
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "run_admitted"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3105,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 3,
+            "last_rx_logical_hex": "0106000b5a5a000200c0ffef11223344000300032021222324252627040000d7da",
+            "counters": {
+              "accepted": 3
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3106,
+            "wire_hex": "03010704145a5a020208c0ffef112233440204020301010103c383010307d00103083401010105089816d600",
+            "logical_hex": "010700145a5a000200c0ffef112233440004000300000000c383000007d00000083400000000089816d6",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 4,
+              "reply_to_seq": 3,
+              "payload_hex": "00000000c383000007d000000834000000000898",
+              "crc16": 5846
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000007d000000834000000000898"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3106,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 4,
+            "last_rx_logical_hex": "010700145a5a000200c0ffef112233440004000300000000c383000007d00000083400000000089816d6",
+            "counters": {
+              "accepted": 4
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3107,
+            "wire_hex": "03010704145a5a020208c0ffef112233440205030301010464d38301030834010308980101010508fcfc0d00",
+            "logical_hex": "010700145a5a000200c0ffef112233440005000301000064d38300000834000008980000000008fcfc0d",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 5,
+              "reply_to_seq": 3,
+              "payload_hex": "01000064d38300000834000008980000000008fc",
+              "crc16": 64525
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000007d000000834000000000898"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d38300000834000008980000000008fc"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3107,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 5,
+            "last_rx_logical_hex": "010700145a5a000200c0ffef112233440005000301000064d38300000834000008980000000008fcfc0d",
+            "counters": {
+              "accepted": 5
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3108,
+            "wire_hex": "03010704145a5a020208c0ffef1122334402060303020104c8e38301030898010308fc010101050960b38800",
+            "logical_hex": "010700145a5a000200c0ffef1122334400060003020000c8e38300000898000008fc000000000960b388",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 6,
+              "reply_to_seq": 3,
+              "payload_hex": "020000c8e38300000898000008fc000000000960",
+              "crc16": 45960
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000007d000000834000000000898"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d38300000834000008980000000008fc"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e38300000898000008fc000000000960"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3108,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 6,
+            "last_rx_logical_hex": "010700145a5a000200c0ffef1122334400060003020000c8e38300000898000008fc000000000960b388",
+            "counters": {
+              "accepted": 6
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3109,
+            "wire_hex": "03010704145a5a020208c0ffef11223344020703030305012cf383010308fc010309600101010509c4043100",
+            "logical_hex": "010700145a5a000200c0ffef11223344000700030300012cf383000008fc000009600000000009c40431",
+            "decoded": {
+              "ver": 1,
+              "type": 7,
+              "type_name": "SAMPLE",
+              "flags": 0,
+              "len": 20,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 7,
+              "reply_to_seq": 3,
+              "payload_hex": "0300012cf383000008fc000009600000000009c4",
+              "crc16": 1073
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "store_sample"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUNNING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000007d000000834000000000898"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d38300000834000008980000000008fc"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e38300000898000008fc000000000960"
+              },
+              {
+                "channel_index": 3,
+                "sample_index": 0,
+                "payload_hex": "0300012cf383000008fc000009600000000009c4"
+              }
+            ],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3109,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 7,
+            "last_rx_logical_hex": "010700145a5a000200c0ffef11223344000700030300012cf383000008fc000009600000000009c40431",
+            "counters": {
+              "accepted": 7
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 3110,
+            "wire_hex": "030108040c5a5a020208c0ffef11223344020805030104040101030a28010101030e4f00",
+            "logical_hex": "0108000c5a5a000200c0ffef11223344000800030104040000000a28000000000e4f",
+            "decoded": {
+              "ver": 1,
+              "type": 8,
+              "type_name": "RUN_COMPLETE",
+              "flags": 0,
+              "len": 12,
+              "session_id": 1515847682,
+              "boot_id": 12648431,
+              "run_id": 287454020,
+              "seq": 8,
+              "reply_to_seq": 3,
+              "payload_hex": "0104040000000a2800000000",
+              "crc16": 3663
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "commit_complete_run"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "TERMINATED",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454020,
+            "host_nonce": 324508639,
+            "admit_seq": 3,
+            "pending": [],
+            "samples": [
+              {
+                "channel_index": 0,
+                "sample_index": 0,
+                "payload_hex": "00000000c383000007d000000834000000000898"
+              },
+              {
+                "channel_index": 1,
+                "sample_index": 0,
+                "payload_hex": "01000064d38300000834000008980000000008fc"
+              },
+              {
+                "channel_index": 2,
+                "sample_index": 0,
+                "payload_hex": "020000c8e38300000898000008fc000000000960"
+              },
+              {
+                "channel_index": 3,
+                "sample_index": 0,
+                "payload_hex": "0300012cf383000008fc000009600000000009c4"
+              }
+            ],
+            "run_outcome": "COMPLETED",
+            "missed_heartbeats": 0,
+            "now_ms": 3110,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 8,
+            "last_rx_logical_hex": "0108000c5a5a000200c0ffef11223344000800030104040000000a28000000000e4f",
+            "counters": {
+              "accepted": 8
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 3111,
+            "type": 5,
+            "run_id": 287454021,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+            "record_committed": true
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RUN_PENDING",
+            "session_id": 1515847682,
+            "boot_id": 12648431,
+            "run_id": 287454021,
+            "host_nonce": 324508639,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 5,
+                "type_name": "RUN_START",
+                "seq": 4,
+                "sent_ms": 3111,
+                "consumed": false,
+                "target_run_id": 287454021,
+                "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 3111,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 8,
+            "last_rx_logical_hex": "0108000c5a5a000200c0ffef11223344000800030104040000000a28000000000e4f",
+            "counters": {
+              "accepted": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/run_rejected_without_selftest_or_record_gate",
+      "description": "RUN_START requires real selftest PASS and committed record preconditions",
+      "start": {
+        "endpoint": "host",
+        "phase": "READY",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 20,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 1,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 20,
+            "type": 5,
+            "run_id": 287454020,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+            "record_committed": true
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "run_precondition_missing"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "READY",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 20,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 1,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/selftest_pass_with_invalid_counts_rejected",
+      "description": "PASS with zero attempted/passed counts cannot satisfy selftest gate",
+      "start": {
+        "endpoint": "host",
+        "phase": "SELFTEST_PENDING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 3,
+            "type_name": "SELFTEST_REQ",
+            "seq": 1,
+            "sent_ms": 30,
+            "consumed": false
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 30,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 2,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 31,
+            "wire_hex": "03010404095a5a020104c0ffee0101010102010301010101010101010103ffb100",
+            "logical_hex": "010400095a5a000100c0ffee0000000000010001010000000000000000ffb1",
+            "decoded": {
+              "ver": 1,
+              "type": 4,
+              "type_name": "SELFTEST_RESULT",
+              "flags": 0,
+              "len": 9,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 1,
+              "payload_hex": "010000000000000000",
+              "crc16": 65457
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "selftest_counts_rejected"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 30,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 31,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010400095a5a000100c0ffee0000000000010001010000000000000000ffb1",
+            "counters": {
+              "rejected_TE_PAYLOAD": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/run_accepted_wrong_reply_phase_rejected",
+      "description": "RUN_ACCEPTED cannot be accepted while the host is in SESSION",
+      "start": {
+        "endpoint": "host",
+        "phase": "SESSION",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 5,
+            "type_name": "RUN_START",
+            "seq": 2,
+            "sent_ms": 40,
+            "consumed": false,
+            "target_run_id": 287454020,
+            "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 40,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 3,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 41,
+            "wire_hex": "030106040b5a5a020108c0ffee1122334402010b0220212223242526270401034edb00",
+            "logical_hex": "0106000b5a5a000100c0ffee112233440001000220212223242526270400004edb",
+            "decoded": {
+              "ver": 1,
+              "type": 6,
+              "type_name": "RUN_ACCEPTED",
+              "flags": 0,
+              "len": 11,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 287454020,
+              "seq": 1,
+              "reply_to_seq": 2,
+              "payload_hex": "2021222324252627040000",
+              "crc16": 20187
+            }
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "reply_phase_rejected"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SESSION",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [
+              {
+                "type": 5,
+                "type_name": "RUN_START",
+                "seq": 2,
+                "sent_ms": 40,
+                "consumed": false,
+                "target_run_id": 287454020,
+                "recipe_sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 41,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 3,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "0106000b5a5a000100c0ffee112233440001000220212223242526270400004edb",
+            "counters": {
+              "rejected_TE_STATE": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/simultaneous_expiry_counts_each_pending_once",
+      "description": "Simultaneous heartbeat and stats deadlines overlap counters and teardown once",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUNNING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 9,
+            "type_name": "HEARTBEAT",
+            "seq": 13,
+            "sent_ms": 100,
+            "consumed": false
+          },
+          {
+            "type": 14,
+            "type_name": "STATS_REQ",
+            "seq": 14,
+            "sent_ms": 100,
+            "consumed": false
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 100,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 15,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 1100
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "request_timeout_teardown",
+            "expired": [
+              "HEARTBEAT",
+              "STATS_REQ"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 1,
+            "now_ms": 1100,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 15,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 2,
+              "missed_heartbeat": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/timeout_equality_across_u32_rollover",
+      "description": "Exact 1000 ms RUN_START deadline expires across u32 rollover",
+      "start": {
+        "endpoint": "host",
+        "phase": "RUN_PENDING",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 287454020,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [
+          {
+            "type": 5,
+            "type_name": "RUN_START",
+            "seq": 4,
+            "sent_ms": 4294967040,
+            "consumed": false,
+            "target_run_id": 287454020
+          }
+        ],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 4294967040,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": 1,
+        "tx_seq": 5,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 744
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "run_timeout_teardown",
+            "expired": [
+              "RUN_START"
+            ]
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 287454020,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": "ABORTED",
+            "missed_heartbeats": 0,
+            "now_ms": 744,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {
+              "rejected_TE_DEADLINE": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/last_tx_sequence_tears_down",
+      "description": "The final sequence 65535 is sent once and the host enters recovery",
+      "start": {
+        "endpoint": "host",
+        "phase": "SESSION",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 4,
+        "pending": [],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 50,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 65535,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 50,
+            "type": 3,
+            "seq": 65535
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "last_sequence_sent_teardown"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "RECOVERING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 4,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 50,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 65536,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/r2_selftest_cancel_then_retry_past_old_deadline",
+      "description": "Timely matched selftest ABORTED retires the cancelled request; a fresh selftest survives the old deadline and passes",
+      "start": {
+        "endpoint": "host",
+        "phase": "SESSION",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 0,
+        "pending": [],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 0,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 1,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 0,
+            "type": 3,
+            "seq": 1
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 0,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 0,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 100,
+            "type": 11,
+            "seq": 2,
+            "reason_code": 7
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 0,
+                "consumed": false
+              },
+              {
+                "type": 11,
+                "type_name": "ABORT",
+                "seq": 2,
+                "sent_ms": 100,
+                "consumed": false,
+                "target_run_id": 0,
+                "reason_code": 7
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 100,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 3,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 150,
+            "wire_hex": "03010c04045a5a020104c0ffee010101010201040207020103b90600",
+            "logical_hex": "010c00045a5a000100c0ffee000000000001000207020000b906",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 2,
+              "payload_hex": "07020000",
+              "crc16": 47366
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "selftest_cancelled"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SESSION",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 150,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 3,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000207020000b906",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 200,
+            "type": 3,
+            "seq": 3
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 3,
+                "sent_ms": 200,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 200,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 4,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000207020000b906",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 5000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "no_expiry",
+            "expired": []
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 3,
+                "sent_ms": 200,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 4,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000207020000b906",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 5199
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "no_expiry",
+            "expired": []
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 3,
+                "sent_ms": 200,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5199,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 4,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000207020000b906",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 5199,
+            "wire_hex": "03010404095a5a020104c0ffee01010101020203030102040204010101036c6400",
+            "logical_hex": "010400095a5a000100c0ffee00000000000200030100040004000000006c64",
+            "decoded": {
+              "ver": 1,
+              "type": 4,
+              "type_name": "SELFTEST_RESULT",
+              "flags": 0,
+              "len": 9,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 2,
+              "reply_to_seq": 3,
+              "payload_hex": "010004000400000000",
+              "crc16": 27748
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "record_selftest_pass"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "READY",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5199,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 4,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "010400095a5a000100c0ffee00000000000200030100040004000000006c64",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "host/r2_selftest_cancel_retains_unrelated_heartbeat",
+      "description": "Selftest cancellation retires only the cancelled selftest; the pending heartbeat keeps ownership and the fresh selftest passes after the old deadline",
+      "start": {
+        "endpoint": "host",
+        "phase": "SESSION",
+        "session_id": 1515847681,
+        "boot_id": 12648430,
+        "run_id": 0,
+        "host_nonce": 3735928559,
+        "admit_seq": 0,
+        "pending": [],
+        "samples": [],
+        "run_outcome": null,
+        "missed_heartbeats": 0,
+        "now_ms": 0,
+        "outbound_quiescent_ms": null,
+        "selftest_overall": null,
+        "tx_seq": 1,
+        "last_rx_seq": 0,
+        "last_rx_logical_hex": null,
+        "counters": {}
+      },
+      "steps": [
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 0,
+            "type": 3,
+            "seq": 1
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 0,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 0,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 2,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "send_heartbeat",
+            "now_ms": 100,
+            "seq": 2
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "heartbeat_sent"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 0,
+                "consumed": false
+              },
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 2,
+                "sent_ms": 100,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 100,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 3,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 200,
+            "type": 11,
+            "seq": 3,
+            "reason_code": 9
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 1,
+                "sent_ms": 0,
+                "consumed": false
+              },
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 2,
+                "sent_ms": 100,
+                "consumed": false
+              },
+              {
+                "type": 11,
+                "type_name": "ABORT",
+                "seq": 3,
+                "sent_ms": 200,
+                "consumed": false,
+                "target_run_id": 0,
+                "reason_code": 9
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 200,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 4,
+            "last_rx_seq": 0,
+            "last_rx_logical_hex": null,
+            "counters": {}
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 300,
+            "wire_hex": "03010c04045a5a020104c0ffee010101010201040309020103b10d00",
+            "logical_hex": "010c00045a5a000100c0ffee000000000001000309020000b10d",
+            "decoded": {
+              "ver": 1,
+              "type": 12,
+              "type_name": "ABORTED",
+              "flags": 0,
+              "len": 4,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 1,
+              "reply_to_seq": 3,
+              "payload_hex": "09020000",
+              "crc16": 45325
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "selftest_cancelled"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SESSION",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 2,
+                "sent_ms": 100,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 300,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 4,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000309020000b10d",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "send_request",
+            "now_ms": 400,
+            "type": 3,
+            "seq": 4
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "send_request"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 9,
+                "type_name": "HEARTBEAT",
+                "seq": 2,
+                "sent_ms": 100,
+                "consumed": false
+              },
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 4,
+                "sent_ms": 400,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 400,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 1,
+            "last_rx_logical_hex": "010c00045a5a000100c0ffee000000000001000309020000b10d",
+            "counters": {
+              "accepted": 1
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 500,
+            "wire_hex": "03010a04055a5a020104c0ffee0101010102020302070607a120458000",
+            "logical_hex": "010a00055a5a000100c0ffee0000000000020002070007a1204580",
+            "decoded": {
+              "ver": 1,
+              "type": 10,
+              "type_name": "HEARTBEAT_ACK",
+              "flags": 0,
+              "len": 5,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 2,
+              "reply_to_seq": 2,
+              "payload_hex": "070007a120",
+              "crc16": 17792
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "liveness_confirmed"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 4,
+                "sent_ms": 400,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 500,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "010a00055a5a000100c0ffee0000000000020002070007a1204580",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "tick",
+            "now_ms": 5000
+          },
+          "expect_observed": {
+            "accepted": false,
+            "action": "no_expiry",
+            "expired": []
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "SELFTEST_PENDING",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [
+              {
+                "type": 3,
+                "type_name": "SELFTEST_REQ",
+                "seq": 4,
+                "sent_ms": 400,
+                "consumed": false
+              }
+            ],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5000,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": null,
+            "tx_seq": 5,
+            "last_rx_seq": 2,
+            "last_rx_logical_hex": "010a00055a5a000100c0ffee0000000000020002070007a1204580",
+            "counters": {
+              "accepted": 2
+            }
+          }
+        },
+        {
+          "event": {
+            "kind": "rx_frame",
+            "now_ms": 5300,
+            "wire_hex": "03010404095a5a020104c0ffee010101010203030401020402040101010373eb00",
+            "logical_hex": "010400095a5a000100c0ffee000000000003000401000400040000000073eb",
+            "decoded": {
+              "ver": 1,
+              "type": 4,
+              "type_name": "SELFTEST_RESULT",
+              "flags": 0,
+              "len": 9,
+              "session_id": 1515847681,
+              "boot_id": 12648430,
+              "run_id": 0,
+              "seq": 3,
+              "reply_to_seq": 4,
+              "payload_hex": "010004000400000000",
+              "crc16": 29675
+            }
+          },
+          "expect_observed": {
+            "accepted": true,
+            "action": "record_selftest_pass"
+          },
+          "expect_state": {
+            "endpoint": "host",
+            "phase": "READY",
+            "session_id": 1515847681,
+            "boot_id": 12648430,
+            "run_id": 0,
+            "host_nonce": 3735928559,
+            "admit_seq": 0,
+            "pending": [],
+            "samples": [],
+            "run_outcome": null,
+            "missed_heartbeats": 0,
+            "now_ms": 5300,
+            "outbound_quiescent_ms": null,
+            "selftest_overall": 1,
+            "tx_seq": 5,
+            "last_rx_seq": 3,
+            "last_rx_logical_hex": "010400095a5a000100c0ffee000000000003000401000400040000000073eb",
+            "counters": {
+              "accepted": 3
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

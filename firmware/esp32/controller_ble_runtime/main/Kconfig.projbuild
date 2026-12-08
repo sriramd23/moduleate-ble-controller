@@ -1,0 +1,24 @@
+menu "Controller BLE runtime (BLE-RUNTIME-20OCT)"
+
+config CONTROLLER_BLE_RUNTIME_BENCH_ENABLE
+    bool "Enable GPIO/I2C/NVS/BLE runtime (root only, after review)"
+    default n
+    help
+        Off: app_main logs once and returns; nothing is initialized. On: four
+        owner tasks start; pairing still requires the deliberate chord.
+        PRIVATE-TEST identity VID 0x1209 PID 0x0001 (pid.codes): not unique,
+        in-house testing only, never for redistribution, sale or manufacturing.
+
+config CONTROLLER_BLE_RUNTIME_QUAL_TRACE
+    bool "T15 qualification trace records (separate diagnostic build)"
+    depends on CONTROLLER_BLE_RUNTIME_BENCH_ENABLE
+    default n
+    help
+        Off (default, also in the ordinary bench overlay): no trace queue, no
+        trace records; behaviour identical to the untraced runtime. On:
+        bounded nonblocking trace records (QT1 lines) from the digital and BLE
+        owners, printed by the logger every 10 ms. Diagnostic only; output
+        volume may perturb timing (see DELIVERY.md). Enable only through
+        main/sdkconfig.qualification.defaults layered after the bench overlay.
+
+endmenu

@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "origin": "synthetic",
+  "flows": [
+    {
+      "id": "r2/selftest_abort_waits_for_cancel_and_tx",
+      "start": {"run_state":"RS_SELFTEST","work_active":true,"operation":"selftest","cancellation":null,"tx_pending":null,"now_ms":100,"tx_seq":7,"bound_session_id":1,"epoch_valid":true,"counters":{},"selftest_start_ms":100,"partial_frame":null},
+      "steps": [
+        {"event":{"kind":"abort_request","now_ms":200,"target":"selftest","request_seq":9,"reason_code":1},"expect_observed":{"accepted":true,"action":"request_cancel"},"expect_state":{"run_state":"RS_ABORTING","work_active":true,"operation":"selftest","tx_pending":null,"cancellation":{"target":"selftest","request_seq":9,"reason_code":1,"start_ms":200,"budget_ms":1000},"tx_seq":7}},
+        {"event":{"kind":"cancel_done","now_ms":300,"target":"selftest","request_seq":9},"expect_observed":{"accepted":true,"action":"prepare_aborted"},"expect_state":{"run_state":"RS_COMPLETING","work_active":true,"operation":null,"cancellation":null,"tx_seq":8}},
+        {"event":{"kind":"tx_done","now_ms":301,"seq":7,"ok":true},"expect_observed":{"accepted":true,"action":"tx_released"},"expect_state":{"run_state":"RS_SESSION","work_active":false,"operation":null,"cancellation":null,"tx_pending":null,"tx_seq":8}}
+      ]
+    },
+    {
+      "id": "r2/terminal_response_retains_run_until_tx_done",
+      "start": {"run_state":"RS_RUNNING","work_active":true,"operation":"run","cancellation":null,"tx_pending":null,"now_ms":100,"tx_seq":12,"bound_session_id":1,"epoch_valid":true,"counters":{},"run_start_ms":100,"last_owner_hb_ms":100,"partial_frame":null},
+      "steps": [
+        {"event":{"kind":"terminal_response","now_ms":200,"wire_response":{"type_name":"RUN_COMPLETE","reply_to_seq":4,"payload_hex":"010404000000000000000000"}},"expect_observed":{"accepted":true,"action":"prepare_terminal"},"expect_state":{"run_state":"RS_COMPLETING","work_active":true,"operation":null,"tx_seq":13}},
+        {"event":{"kind":"tx_done","now_ms":201,"seq":12,"ok":false},"expect_observed":{"accepted":false,"action":"tx_failed"},"expect_state":{"run_state":"RS_FAULT","work_active":false,"tx_seq":13}}
+      ]
+    },
+    {
+      "id": "r2/partial_cleanup_does_not_hide_host_loss",
+      "start": {"run_state":"RS_RUNNING","work_active":true,"operation":"run","cancellation":null,"tx_pending":null,"now_ms":0,"tx_seq":3,"bound_session_id":1,"epoch_valid":true,"counters":{},"run_start_ms":0,"last_owner_hb_ms":27000,"partial_frame":{"age_start_ms":28000,"bytes_held":4}},
+      "steps": [
+        {"event":{"kind":"tick","now_ms":30000},"expect_observed":{"accepted":false,"action":"expiry","due":["PARTIAL_FRAME_EXPIRY","RUN_DEADLINE","HOST_LOSS"]},"expect_state":{"run_state":"RS_ABORTING","work_active":true,"partial_frame":null,"cancellation":{"target":"run","request_seq":null,"start_ms":30000,"budget_ms":1000},"counters":{"partial_expiry":1,"rejected_TE_DEADLINE":3,"missed_heartbeat":1}}},
+        {"event":{"kind":"tick","now_ms":31000},"expect_observed":{"accepted":false,"action":"expiry","due":["ABORT_DEADLINE"]},"expect_state":{"run_state":"RS_FAULT","work_active":true,"cancellation":{"target":"run","request_seq":null,"start_ms":30000,"budget_ms":1000}}}
+      ]
+    },
+    {
+      "id": "r2/late_and_wrong_owner_callbacks_do_not_release",
+      "start": {"run_state":"RS_ABORTING","work_active":true,"operation":"run","cancellation":{"target":"run","request_seq":11,"start_ms":0,"budget_ms":1000},"tx_pending":null,"now_ms":100,"tx_seq":3,"bound_session_id":1,"epoch_valid":true,"counters":{},"run_start_ms":0,"last_owner_hb_ms":100,"partial_frame":null},
+      "steps": [
+        {"event":{"kind":"cancel_done","now_ms":200,"target":"selftest","request_seq":11},"expect_observed":{"accepted":false,"action":"late_or_wrong_cancel"},"expect_state":{"run_state":"RS_ABORTING","work_active":true,"operation":"run","tx_pending":null,"tx_seq":3}},
+        {"event":{"kind":"tx_done","now_ms":201,"seq":3,"ok":true},"expect_observed":{"accepted":false,"action":"late_or_wrong_tx"},"expect_state":{"run_state":"RS_ABORTING","work_active":true,"tx_pending":null,"tx_seq":3}}
+      ]
+    },
+    {
+      "id": "r2/tx_capacity_exhaustion_cannot_emit_terminal",
+      "start": {"run_state":"RS_RUNNING","work_active":true,"operation":"run","cancellation":null,"tx_pending":null,"now_ms":100,"tx_seq":65536,"bound_session_id":1,"epoch_valid":true,"counters":{},"run_start_ms":100,"last_owner_hb_ms":100,"partial_frame":null},
+      "steps": [
+        {"event":{"kind":"terminal_response","now_ms":200,"wire_response":{"type_name":"RUN_COMPLETE","reply_to_seq":4,"payload_hex":"010404000000000000000000"}},"expect_observed":{"accepted":true,"action":"prepare_terminal"},"expect_state":{"run_state":"RS_FAULT","work_active":false,"operation":null,"tx_pending":null,"tx_seq":65536,"counters":{"rejected_TE_RESOURCE":1}}}
+      ]
+    }
+  ]
+}

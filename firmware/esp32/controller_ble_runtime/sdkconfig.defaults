@@ -1,0 +1,21 @@
+# BLE-RUNTIME-20OCT (ESP-IDF v5.5.5, esp32s3). INERT default: gate off.
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_FREERTOS_HZ=1000
+
+# NimBLE peripheral only (names as in firmware/esp32/controller/sdkconfig.defaults;
+# root build confirms). No Wi-Fi API is linked or initialized by this app.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=y
+
+# PRIVATE-TEST identity in source (VID 0x1209 PID 0x0001, pid.codes): not
+# unique, in-house testing only; not for redistribution/sale/manufacturing.
+CONFIG_CONTROLLER_BLE_RUNTIME_BENCH_ENABLE=n

@@ -1,0 +1,44 @@
+name: Software checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: software-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-native:
+    name: Windows native and Python tests
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.14.3'
+      - name: Run software-only checks
+        shell: powershell
+        run: ./scripts/check-quick.ps1
+      - name: Check literal wire vectors
+        run: python tests/protocol/verify_vectors.py
+      - name: Show per-suite logs
+        if: always()
+        shell: powershell
+        run: |
+          $logs = Join-Path $env:TEMP 'check-quick-logs'
+          if (Test-Path -LiteralPath $logs) {
+            Get-ChildItem -LiteralPath $logs -Filter '*.log' | ForEach-Object {
+              Write-Output "::group::$($_.Name)"
+              Get-Content -LiteralPath $_.FullName
+              Write-Output '::endgroup::'
+            }
+          }

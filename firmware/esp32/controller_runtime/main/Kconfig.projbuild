@@ -1,0 +1,13 @@
+menu "Controller runtime bench (CONTROLLER-RUNTIME-20OCT)"
+
+    config CONTROLLER_RUNTIME_BENCH_ENABLE
+        bool "Enable GPIO/I2C owners and tasks (root only, after hardware release)"
+        default n
+        help
+            When n (default) app_main logs once and returns: no queue, task,
+            GPIO or I2C initialization. Root may set y only after the
+            electrical review and human transfer checks release this
+            hardware profile (I2C0 SDA GPIO1 / SCL GPIO2, 0x48, external
+            pull-ups; digital GPIO4..9). Enabling is not a hardware release.
+
+endmenu
